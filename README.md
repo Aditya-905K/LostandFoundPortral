@@ -1,2 +1,99 @@
-# LostandFoundPortral
-This app will help you to find you lost item within the range easily.
+# Lost and Found Portal
+
+A web app where people report lost or found items, see possible matches and claim their belongings. An admin verifies each claim.
+
+## Features
+- Report a lost or found item with images
+- Browse and filter reports by type, category, location and date
+- Suggested matches between lost and found items
+- Claim an item, with admin approval or rejection
+- Register and log in
+
+## Tech Stack
+- Frontend: React (Vite)
+- Backend: Python, FastAPI
+- Database: PostgreSQL
+
+## Project Structure
+```
+lost-found-portal/
+├── frontend/src/
+│   ├── pages/          ReportForm, BrowseReports, ReportDetails, AdminDashboard
+│   ├── components/     ImageUploader
+│   └── services/       api.js
+├── backend/app/
+│   ├── main.py, database.py
+│   ├── models/, schemas/
+│   ├── routes/         auth, reports, claims, admin
+│   └── services/       matching, media
+├── storage/uploads/    (ignored by Git)
+├── database/schema.sql
+├── tests/
+├── .env.example
+├── requirements.txt
+└── README.md
+```
+
+## Setup
+Requirements: Python 3.10+, a current Node.js LTS release and PostgreSQL.
+
+### 1. Database
+```bash
+createdb lost_found
+psql -d lost_found -f database/schema.sql
+```
+
+### 2. Environment
+Copy `.env.example` to `.env` and fill in the values.
+```
+DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/lost_found
+SECRET_KEY=change-me
+UPLOAD_DIR=storage/uploads
+```
+
+### 3. Backend
+Run from the project root.
+```bash
+python -m venv venv
+source venv/bin/activate      # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --app-dir backend --reload
+```
+API documentation: http://localhost:8000/docs
+
+### 4. Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+App: http://localhost:5173
+
+## API
+| Method | Endpoint | Purpose |
+|------|----------------------|-------------------|
+| POST | `/api/auth/register` | Create an account |
+| POST | `/api/auth/login` | Log in |
+| GET  | `/api/categories` | List categories |
+| POST | `/api/reports` | Create a report |
+| GET  | `/api/reports?type=&category=&location=&from=&to=` | List and filter reports |
+| GET  | `/api/reports/{id}` | View a report |
+| PATCH | `/api/reports/{id}/status` | Update report status |
+| POST  | `/api/reports/{id}/images` | Upload an image |
+| GET   | `/api/reports/{id}/matches` | Get possible matches |
+| POST  | `/api/reports/{id}/claims` | Submit a claim |
+| GET   | `/api/claims` | List claims (admin) |
+| PATCH | `/api/claims/{id}` | Approve or reject a claim (admin) |
+
+## Testing
+```bash
+pytest tests/
+```
+
+## Team
+| Developer | Area |
+|---|---|
+| Developer 1 | Reports, image upload, browsing, login pages |
+| Developer 2 | Claims, matching, admin, report details |
+
+Shared: database setup, authentication, `api.js` and integration.
