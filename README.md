@@ -1,6 +1,18 @@
 # Lost and Found Portal
 
-A web app where people report lost or found items, see possible matches and claim their belongings. An admin verifies each claim.
+A web app where people report lost or found items, see possible matches and claim their belongings. An admin verifies each claim. 
+This project helps us understand the concept of git how two developers devlope a single reposeritry.
+This is a 3-teir system architecture : Client (Web browser and mobile app). 
+                                       API (fastAPI, to connect frontend and backend).
+                                       Database (Here we use postgreSQL).
+
+[![Architecture diagram of aditya-905k/lostandfoundportral](https://gitdiagram.com/aditya-905k/lostandfoundportral/diagram.png)](https://gitdiagram.com/aditya-905k/lostandfoundportral?utm_source=readme&utm_medium=picture)
+
+
+
+<img width="1231" height="1600" alt="image" src="https://github.com/user-attachments/assets/fb09cc81-3559-4a67-a5de-75276a49e9f9" />
+
+
 
 ## Features
 - Report a lost or found item with images
@@ -93,7 +105,7 @@ pytest tests/
 ## Team
 | Developer | Area |
 |---|---|
-| Developer 1 | Reports, image upload, browsing, login pages |
-| Developer 2 | Claims, matching, admin, report details |
+| Developer 1 ( Reshav Wanjare ) | Reports, image upload, browsing, login pages |
+| Developer 2 ( Aditya Kumar ) | Claims, matching, admin, report details |
 
 Shared: database setup, authentication, `api.js` and integration.
