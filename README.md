@@ -67,7 +67,6 @@ cd frontend
 npm install
 npm run dev
 ```
-App: http://localhost:5173
 
 ## API
 | Method | Endpoint | Purpose |
