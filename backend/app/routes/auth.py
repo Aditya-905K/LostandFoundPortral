@@ -39,7 +39,7 @@ def is_staff(user: User) -> bool:
 @router.post("/register", response_model=TokenOut, status_code=201)
 def register(body: UserRegister, db: Session = Depends(get_db)):
     hashed = bcrypt.hashpw(body.password.encode()[:72], bcrypt.gensalt()).decode()
-    user = User(name=body.name, email=body.email.lower(), password_hash=hashed)
+    user = User(email=body.email.lower(), password_hash=hashed, location=body.location)
     db.add(user)
     try:
         db.commit()

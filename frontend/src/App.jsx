@@ -1,10 +1,20 @@
+import { useEffect, useState } from "react";
 import { NavLink, Route, Routes, Link } from "react-router-dom";
 import { Search, PlusCircle, PackageSearch, MapPin } from "lucide-react";
 import ReportForm from "./pages/ReportForm";
 import BrowseReports from "./pages/BrowseReports";
 import ReportDetails from "./pages/ReportDetails";
+import Login from "./pages/Login";
+import { getUser, logout } from "./services/api";
 
 export default function App() {
+  const [user, setUser] = useState(getUser);
+  useEffect(() => {
+    const sync = () => setUser(getUser());
+    window.addEventListener("auth", sync);
+    return () => window.removeEventListener("auth", sync);
+  }, []);
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -15,6 +25,7 @@ export default function App() {
         <nav className="nav-links">
           <NavLink to="/" end>Browse items</NavLink>
           <NavLink to="/report">Report an item</NavLink>
+          {user ? <a href="/" onClick={e => { e.preventDefault(); logout(); }}>Log out ({user.email})</a> : <NavLink to="/login">Log in</NavLink>}
         </nav>
         <Link className="nav-cta" to="/report"><PlusCircle size={17} /> Post a report</Link>
       </header>
@@ -22,6 +33,7 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<BrowseReports />} />
+          <Route path="/login" element={<Login />} />
           <Route path="/report" element={<ReportForm />} />
           <Route path="/reports/:id" element={<ReportDetails />} />
           <Route path="*" element={
