@@ -29,7 +29,7 @@ export default function ImageUploader({ onImageSelect }) {
   return (
     <div className="field">
       <label>Item photo <span className="optional">(optional)</span></label>
-      <input ref={inputRef} className="hidden-input" type="file" accept="image/*" onChange={e => choose(e.target.files?.[0])} />
+      <input ref={inputRef} className="hidden-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={e => choose(e.target.files?.[0])} />
       {preview ? (
         <div className="upload-preview"><img src={preview} alt="Selected item preview" /><button type="button" className="remove-image" onClick={clear} aria-label="Remove image"><X size={17} /></button></div>
       ) : (

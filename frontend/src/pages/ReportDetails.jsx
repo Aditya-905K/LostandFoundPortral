@@ -1,15 +1,21 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, CalendarDays, MapPin, Mail, Phone, UserRound, PackageOpen } from "lucide-react";
-import { getReportById } from "../services/api";
+import { ArrowLeft, CalendarDays, MapPin, PackageOpen } from "lucide-react";
+import Claims from "../components/Claims";
+import { getMatches, getReportById } from "../services/api";
 
 export default function ReportDetails() {
   const { id } = useParams();
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const [matches, setMatches] = useState([]);
+  const load = () => getReportById(id).then(setReport).catch(() => setReport(null)).finally(() => setLoading(false));
+
   useEffect(() => {
-    getReportById(id).then(setReport).finally(() => setLoading(false));
+    setLoading(true);
+    load();
+    getMatches(id).then(setMatches).catch(() => setMatches([]));
   }, [id]);
 
   if (loading) return <div className="empty-state"><div className="spinner" />Loading report...</div>;
@@ -28,19 +34,12 @@ export default function ReportDetails() {
             <p className="detail-description">{report.description}</p>
             <div className="detail-facts">
               <div><MapPin size={18} /><span><small>Location</small><strong>{report.location}</strong></span></div>
+              {matches.map(m => <div key={m.report.id}><Link to={`/reports/${m.report.id}`}>Possible match: {m.report.title} ({m.score}/100)</Link></div>)}
               <div><CalendarDays size={18} /><span><small>Date {report.type === "lost" ? "lost" : "found"}</small><strong>{formatDate(report.date)}</strong></span></div>
             </div>
           </div>
         </div>
-        <aside className="contact-card">
-          <span className="eyebrow">GET IN TOUCH</span>
-          <h2>Contact the reporter</h2>
-          <p>If you have information about this item, reach out using the details below.</p>
-          <div className="contact-line"><UserRound size={18} /><span>{report.contactName}</span></div>
-          <a className="contact-line" href={`mailto:${report.contactEmail}`}><Mail size={18} /><span>{report.contactEmail}</span></a>
-          {report.contactPhone && <a className="contact-line" href={`tel:${report.contactPhone}`}><Phone size={18} /><span>{report.contactPhone}</span></a>}
-          <div className="safety-tip">Only share personal information when you're comfortable. Verify the item before arranging a handover.</div>
-        </aside>
+        <Claims key={report.id} report={report} onChange={load} />
       </div>
     </div>
   );

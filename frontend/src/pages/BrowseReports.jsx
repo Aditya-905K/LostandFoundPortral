@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, Plus, MapPin, CalendarDays, SlidersHorizontal, PackageOpen } from "lucide-react";
-import { getReports } from "../services/api";
+import { getCategories, getReports } from "../services/api";
 
 export default function BrowseReports() {
   const [reports, setReports] = useState([]);
@@ -9,9 +9,12 @@ export default function BrowseReports() {
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
   const [category, setCategory] = useState("all");
+  const [categories, setCategories] = useState([]);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    getReports().then(setReports).finally(() => setLoading(false));
+    getCategories().then(setCategories).catch(() => {});
+    getReports().then(setReports).catch(() => setError("Cannot reach the server. Is the backend running?")).finally(() => setLoading(false));
   }, []);
 
   const filtered = useMemo(() => reports.filter(item => {
@@ -45,9 +48,10 @@ export default function BrowseReports() {
         <div className="filters-card">
           <div className="search-box"><Search size={19} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search items, places, descriptions..." aria-label="Search reports" /></div>
           <div className="filter-select"><SlidersHorizontal size={17} /><select value={type} onChange={e => setType(e.target.value)} aria-label="Filter by report type"><option value="all">All reports</option><option value="lost">Lost items</option><option value="found">Found items</option></select></div>
-          <div className="filter-select"><select value={category} onChange={e => setCategory(e.target.value)} aria-label="Filter by category"><option value="all">All categories</option>{["Electronics", "Bags & Wallets", "Keys", "Clothing", "Books & Notes", "Accessories", "Other"].map(x => <option key={x}>{x}</option>)}</select></div>
+          <div className="filter-select"><select value={category} onChange={e => setCategory(e.target.value)} aria-label="Filter by category"><option value="all">All categories</option>{categories.map(c => <option key={c.id}>{c.name}</option>)}</select></div>
         </div>
 
+        {error && <div className="error-message">{error}</div>}
         {loading ? <div className="empty-state"><div className="spinner" />Loading reports...</div> :
           filtered.length ? <div className="report-grid">{filtered.map(item => (
             <Link className="report-card" to={`/reports/${item.id}`} key={item.id}>

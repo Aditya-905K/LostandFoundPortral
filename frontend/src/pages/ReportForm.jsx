@@ -1,19 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import ImageUploader from "../components/ImageUploader";
-import { createReport } from "../services/api";
+import { createReport, getCategories, getUser, uploadImage } from "../services/api";
 
 const initialForm = {
   type: "lost",
   title: "",
-  category: "Electronics",
+  category: "",
   description: "",
   location: "",
-  date: new Date().toISOString().slice(0, 10),
-  contactName: "",
-  contactEmail: "",
-  contactPhone: ""
+  date: new Date().toISOString().slice(0, 10)
 };
 
 export default function ReportForm() {
@@ -22,6 +19,15 @@ export default function ReportForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    if (!getUser()) return navigate("/login");
+    getCategories().then(list => {
+      setCategories(list);
+      setForm(f => ({ ...f, category: String(list[0]?.id || "") }));
+    }).catch(e => setError(e.message));
+  }, []);
 
   const update = (event) => setForm({ ...form, [event.target.name]: event.target.value });
 
@@ -30,7 +36,10 @@ export default function ReportForm() {
     setError("");
     setBusy(true);
     try {
-      const report = await createReport({ ...form, image });
+      const report = await createReport(form);
+      if (image) {
+        await uploadImage(report.id, image).catch(e => alert(`Report saved, but the photo failed: ${e.message}`));
+      }
       navigate(`/reports/${report.id}`, { state: { justCreated: true } });
     } catch (err) {
       setError(err.message || "Unable to submit your report. Please try again.");
@@ -69,17 +78,17 @@ export default function ReportForm() {
           <h2>Item details</h2>
           <div className="field">
             <label htmlFor="title">Item name <b>*</b></label>
-            <input id="title" name="title" value={form.title} onChange={update} placeholder="e.g. Black water bottle" required maxLength="90" />
+            <input id="title" name="title" value={form.title} onChange={update} placeholder="e.g. Black water bottle" required minLength="3" maxLength="90" />
           </div>
           <div className="field">
             <label htmlFor="category">Category <b>*</b></label>
             <select id="category" name="category" value={form.category} onChange={update}>
-              {["Electronics", "Bags & Wallets", "Keys", "Clothing", "Books & Notes", "Accessories", "Other"].map(x => <option key={x}>{x}</option>)}
+              {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div className="field">
             <label htmlFor="description">Description <b>*</b></label>
-            <textarea id="description" name="description" value={form.description} onChange={update} placeholder="Describe the item, its colour, brand, or any identifying details..." rows="4" required />
+            <textarea id="description" name="description" value={form.description} onChange={update} placeholder="Describe the item, its colour, brand, or any identifying details..." rows="4" required minLength="10" maxLength="2000" />
           </div>
           <ImageUploader onImageSelect={setImage} />
         </div>
@@ -93,26 +102,7 @@ export default function ReportForm() {
             </div>
             <div className="field">
               <label htmlFor="location">Location <b>*</b></label>
-              <input id="location" name="location" value={form.location} onChange={update} placeholder="e.g. Library, Block A" required />
-            </div>
-          </div>
-        </div>
-
-        <div className="form-section">
-          <h2>Your contact details</h2>
-          <p className="section-help">Provide a way for someone to contact you about this item.</p>
-          <div className="field">
-            <label htmlFor="contactName">Your name <b>*</b></label>
-            <input id="contactName" name="contactName" value={form.contactName} onChange={update} placeholder="Full name" required />
-          </div>
-          <div className="two-col">
-            <div className="field">
-              <label htmlFor="contactEmail">Email <b>*</b></label>
-              <input id="contactEmail" name="contactEmail" type="email" value={form.contactEmail} onChange={update} placeholder="you@example.com" required />
-            </div>
-            <div className="field">
-              <label htmlFor="contactPhone">Phone (optional)</label>
-              <input id="contactPhone" name="contactPhone" type="tel" value={form.contactPhone} onChange={update} placeholder="Phone number" />
+              <input id="location" name="location" value={form.location} onChange={update} placeholder="e.g. Library, Block A" required minLength="2" />
             </div>
           </div>
         </div>
