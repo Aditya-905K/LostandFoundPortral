@@ -44,6 +44,8 @@ psql -d lost_found -f database/schema.sql
 ```
 
 ### 2. Environment
+- change the user and password as per your database
+- eg. for postgreSQL : (user)- postgres , (PASSWORD) - your_password
 Copy `.env.example` to `.env` and fill in the values.
 ```
 DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/lost_found
@@ -55,11 +57,10 @@ UPLOAD_DIR=storage/uploads
 Run from the project root.
 ```bash
 python -m venv venv
-source venv/bin/activate      # Windows: venv\Scripts\activate
+# Windows: venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn app.main:app --app-dir backend --reload
 ```
-API documentation: http://localhost:8000/docs
 
 ### 4. Frontend
 ```bash
