@@ -46,7 +46,7 @@ psql -d lost_found -f database/schema.sql
 ### 2. Environment
 - change the user and password as per your database
 - eg. for postgreSQL : (user)- postgres , (PASSWORD) - your_password
-Copy `.env.example` to `.env` and fill in the values.
+- Copy `.env.example` to `.env` and fill in the values.
 ```
 DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/lost_found
 SECRET_KEY=change-me
